@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano Calórico Diário — TBCA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1A1A1A;
+    --paper:#FFFFFF;
+    --paper-soft:#F2EFE6;
+    --green:#2E5339;
+    --amber:#C9A227;
+    --brick:#B23A2E;
+    --line:#1A1A1A;
+    --muted:#6b6b62;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper-soft);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.4;
+    padding-bottom:60px;
+  }
+  .eyebrow{
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:11px;
+  }
+  header.band{
+    background:var(--green);
+    color:#fff;
+    padding:28px 20px 24px;
+    text-align:center;
+  }
+  header.band .eyebrow{color:#cfe0d3; margin-bottom:6px;}
+  header.band h1{
+    font-family:'Archivo',sans-serif;
+    font-weight:900;
+    font-size:clamp(28px,5vw,42px);
+    margin:0;
+    letter-spacing:-.01em;
+  }
+  header.band p{
+    max-width:520px;
+    margin:10px auto 0;
+    font-size:13.5px;
+    color:#dfe9e0;
+  }
+
+  main{
+    max-width:960px;
+    margin:0 auto;
+    padding:26px 16px 0;
+  }
+
+  .label-card{
+    background:var(--paper);
+    border:2px solid var(--ink);
+    border-top:8px solid var(--ink);
+    padding:18px 20px;
+  }
+
+  /* ---- setup panel ---- */
+  #setup{margin-bottom:22px;}
+  #setup .eyebrow{color:var(--green);}
+  #setup h2{
+    font-family:'Archivo',sans-serif;
+    font-weight:900;
+    font-size:20px;
+    margin:2px 0 14px;
+  }
+  .setup-row{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    align-items:flex-end;
+  }
+  .field{display:flex; flex-direction:column; gap:5px;}
+  .field label{font-size:12px; font-weight:600; color:var(--muted);}
+  .field input{
+    font-family:'Archivo',sans-serif;
+    font-weight:700;
+    font-size:20px;
+    border:none;
+    border-bottom:2px solid var(--ink);
+    background:transparent;
+    padding:4px 2px;
+    width:150px;
+    color:var(--ink);
+  }
+  .field input:focus{outline:none; border-color:var(--green);}
+  #genBtn{
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    background:var(--green);
+    color:#fff;
+    border:none;
+    padding:12px 22px;
+    cursor:pointer;
+    letter-spacing:.02em;
+  }
+  #genBtn:hover{background:#24422e;}
+
+  /* ---- overall summary ---- */
+  #summary{margin-bottom:26px;}
+  #summary .top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  #summary .big{
+    font-family:'Archivo',sans-serif;
+    font-weight:900;
+    font-size:44px;
+    line-height:1;
+  }
+  #summary .big span{font-size:16px; font-weight:600; color:var(--muted);}
+  #summary .goal-txt{font-size:13px; color:var(--muted); font-weight:600;}
+  .progress-outer{
+    margin-top:12px;
+    height:14px;
+    border:2px solid var(--ink);
+    background:#fff;
+    overflow:hidden;
+  }
+  .progress-inner{
+    height:100%;
+    background:var(--amber);
+    width:0%;
+    transition:width .25s ease, background .25s ease;
+  }
+  #summary .status{
+    margin-top:8px;
+    font-size:13px;
+    font-weight:600;
+  }
+
+  /* ---- meals grid ---- */
+  #meals{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:18px;
+    margin-bottom:30px;
+  }
+  .meal-card{padding:16px 18px 18px;}
+  .meal-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:6px;
+  }
+  .meal-name{
+    font-family:'Archivo',sans-serif;
+    font-weight:700;
+    font-size:17px;
+    border:none;
+    background:transparent;
+    width:100%;
+    color:var(--ink);
+    padding:0;
+  }
+  .meal-name:focus{outline:none; text-decoration:underline;}
+  .meal-target{
+    font-size:11px;
+    font-weight:700;
+    color:var(--muted);
+    white-space:nowrap;
+    margin-left:8px;
+  }
+  hr.thin{border:none; border-top:1px solid var(--ink); margin:8px 0;}
+  hr.thick{border:none; border-top:3px solid var(--ink); margin:8px 0 6px;}
+
+  .add-row{
+    display:flex;
+    gap:6px;
+    margin-bottom:10px;
+  }
+  .add-row input[type=text]{
+    flex:1;
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    padding:7px 8px;
+    border:1px solid #999;
+  }
+  .add-row input[type=number]{
+    width:64px;
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    padding:7px 6px;
+    border:1px solid #999;
+  }
+  .add-row button{
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    font-size:13px;
+    font-weight:700;
+    padding:0 12px;
+    cursor:pointer;
+  }
+  .add-row button:hover{background:var(--green);}
+  .food-hint{font-size:10.5px; color:var(--muted); margin:-6px 0 10px;}
+
+  table.items{width:100%; border-collapse:collapse; font-size:13px;}
+  table.items td{padding:5px 0; border-bottom:1px dashed #ccc; vertical-align:top;}
+  table.items td.qty{color:var(--muted); white-space:nowrap; padding-right:6px;}
+  table.items td.kcal{text-align:right; font-weight:700; white-space:nowrap;}
+  table.items td.rm{width:18px; text-align:right;}
+  table.items td.rm button{
+    border:none; background:none; color:var(--brick); cursor:pointer; font-size:14px; font-weight:700;
+  }
+  .empty-row td{color:var(--muted); font-style:italic; border-bottom:none;}
+
+  .subtotal-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-top:8px;
+    font-family:'Archivo',sans-serif;
+  }
+  .subtotal-row .val{font-weight:900; font-size:20px;}
+  .meal-status{font-size:12px; font-weight:600; margin-top:4px;}
+
+  .ok{color:var(--green);}
+  .warn{color:var(--amber);}
+  .over{color:var(--brick);}
+
+  footer{
+    max-width:960px;
+    margin:0 auto;
+    padding:0 16px 30px;
+    font-size:11.5px;
+    color:var(--muted);
+    text-align:center;
+  }
+  #downloadBtn{
+    display:block;
+    margin:0 auto 26px;
+    background:transparent;
+    border:2px solid var(--ink);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    font-size:13px;
+    padding:10px 18px;
+    cursor:pointer;
+  }
+  #downloadBtn:hover{background:var(--ink); color:#fff;}
+
+  @media (max-width:480px){
+    .setup-row{flex-direction:column; align-items:stretch;}
+    .field input{width:100%;}
+    #genBtn{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="eyebrow">Informação Nutricional Diária</div>
+  <h1>Plano Calórico</h1>
+  <p>Defina sua meta de calorias, divida entre as refeições do dia e monte cada prato com alimentos da Tabela Brasileira de Composição de Alimentos (TBCA).</p>
+</header>
+
+<main>
+
+  <section id="setup" class="label-card">
+    <div class="eyebrow">Passo 1</div>
+    <h2>Configure seu dia</h2>
+    <div class="setup-row">
+      <div class="field">
+        <label for="goalInput">Meta diária (kcal)</label>
+        <input type="number" id="goalInput" value="2000" min="500" step="50">
+      </div>
+      <div class="field">
+        <label for="mealsInput">Número de refeições</label>
+        <input type="number" id="mealsInput" value="4" min="1" max="8" step="1">
+      </div>
+      <button id="genBtn">Gerar plano</button>
+    </div>
+  </section>
+
+  <section id="summary" class="label-card">
+    <div class="top">
+      <div>
+        <div class="eyebrow" style="color:var(--green)">Total do dia</div>
+        <div class="big"><span id="consumedTotal">0</span> <span>/ <span id="goalTotal">2000</span> kcal</span></div>
+      </div>
+      <div class="goal-txt" id="remainingTxt">2000 kcal restantes</div>
+    </div>
+    <div class="progress-outer"><div class="progress-inner" id="progressBar"></div></div>
+    <div class="status" id="summaryStatus"></div>
+  </section>
+
+  <div class="eyebrow" style="color:var(--green); margin:0 0 10px 4px;">Passo 2 — Monte cada refeição</div>
+  <section id="meals"></section>
+
+  <button id="downloadBtn">Baixar resumo do dia (.txt)</button>
+
+</main>
+
+<footer>
+  Valores calóricos aproximados com base na Tabela Brasileira de Composição de Alimentos (TBCA / NEPA-UNICAMP), por 100 g do alimento pronto para consumo. Use como referência — não substitui orientação de um nutricionista.
+</footer>
+
+<script>
+/* ---------------- Base de alimentos (aprox. TBCA, kcal / 100g) ---------------- */
+const FOOD_DB = [
+  // Cereais, pães e massas
+  {n:"Arroz branco cozido", k:128, c:"Cereais"},
+  {n:"Arroz integral cozido", k:124, c:"Cereais"},
+  {n:"Macarrão cozido", k:102, c:"Cereais"},
+  {n:"Pão francês", k:300, c:"Cereais"},
+  {n:"Pão de forma integral", k:253, c:"Cereais"},
+  {n:"Aveia em flocos", k:394, c:"Cereais"},
+  {n:"Tapioca (goma hidratada)", k:151, c:"Cereais"},
+  {n:"Cuscuz de milho cozido", k:112, c:"Cereais"},
+  {n:"Farinha de mandioca", k:361, c:"Cereais"},
+  {n:"Milho verde cozido", k:98, c:"Cereais"},
+
+  // Tubérculos e raízes
+  {n:"Batata inglesa cozida", k:52, c:"Tubérculos"},
+  {n:"Batata doce cozida", k:77, c:"Tubérculos"},
+  {n:"Mandioca cozida", k:125, c:"Tubérculos"},
+  {n:"Inhame cozido", k:97, c:"Tubérculos"},
+
+  // Leguminosas
+  {n:"Feijão carioca cozido", k:76, c:"Leguminosas"},
+  {n:"Feijão preto cozido", k:77, c:"Leguminosas"},
+  {n:"Lentilha cozida", k:93, c:"Leguminosas"},
+  {n:"Grão-de-bico cozido", k:139, c:"Leguminosas"},
+  {n:"Ervilha cozida", k:81, c:"Leguminosas"},
+
+  // Carnes, aves, peixes e ovos
+  {n:"Peito de frango grelhado", k:159, c:"Carnes e ovos"},
+  {n:"Coxa de frango assada", k:222, c:"Carnes e ovos"},
+  {n:"Patinho bovino grelhado", k:219, c:"Carnes e ovos"},
+  {n:"Alcatra grelhada", k:198, c:"Carnes e ovos"},
+  {n:"Carne moída refogada", k:212, c:"Carnes e ovos"},
+  {n:"Tilápia grelhada", k:128, c:"Carnes e ovos"},
+  {n:"Salmão grelhado", k:208, c:"Carnes e ovos"},
+  {n:"Ovo de galinha cozido", k:146, c:"Carnes e ovos"},
+  {n:"Ovo de galinha frito", k:196, c:"Carnes e ovos"},
+  {n:"Linguiça toscana grelhada", k:280, c:"Carnes e ovos"},
+  {n:"Bacon frito", k:541, c:"Carnes e ovos"},
+
+  // Leite e derivados
+  {n:"Leite integral", k:61, c:"Laticínios"},
+  {n:"Leite desnatado", k:35, c:"Laticínios"},
+  {n:"Iogurte natural integral", k:51, c:"Laticínios"},
+  {n:"Queijo minas frescal", k:264, c:"Laticínios"},
+  {n:"Queijo muçarela", k:330, c:"Laticínios"},
+  {n:"Requeijão cremoso", k:257, c:"Laticínios"},
+
+  // Verduras e legumes
+  {n:"Alface", k:11, c:"Verduras/legumes"},
+  {n:"Tomate", k:15, c:"Verduras/legumes"},
+  {n:"Cenoura crua", k:34, c:"Verduras/legumes"},
+  {n:"Cenoura cozida", k:32, c:"Verduras/legumes"},
+  {n:"Brócolis cozido", k:25, c:"Verduras/legumes"},
+  {n:"Abobrinha refogada", k:19, c:"Verduras/legumes"},
+  {n:"Couve refogada", k:60, c:"Verduras/legumes"},
+  {n:"Pepino", k:10, c:"Verduras/legumes"},
+  {n:"Beterraba cozida", k:32, c:"Verduras/legumes"},
+  {n:"Abóbora cozida", k:40, c:"Verduras/legumes"},
+  {n:"Repolho cru", k:17, c:"Verduras/legumes"},
+
+  // Frutas
+  {n:"Banana prata", k:98, c:"Frutas"},
+  {n:"Maçã", k:56, c:"Frutas"},
+  {n:"Laranja", k:37, c:"Frutas"},
+  {n:"Mamão papaia", k:32, c:"Frutas"},
+  {n:"Manga", k:64, c:"Frutas"},
+  {n:"Abacate", k:96, c:"Frutas"},
+  {n:"Uva", k:53, c:"Frutas"},
+  {n:"Melancia", k:33, c:"Frutas"},
+  {n:"Morango", k:30, c:"Frutas"},
+  {n:"Abacaxi", k:48, c:"Frutas"},
+
+  // Gorduras, óleos e oleaginosas
+  {n:"Azeite de oliva", k:884, c:"Gorduras"},
+  {n:"Óleo de soja", k:884, c:"Gorduras"},
+  {n:"Manteiga", k:726, c:"Gorduras"},
+  {n:"Amendoim torrado", k:606, c:"Gorduras"},
+  {n:"Castanha do Brasil", k:643, c:"Gorduras"},
+  {n:"Pasta de amendoim", k:588, c:"Gorduras"},
+
+  // Açúcares e doces
+  {n:"Açúcar refinado", k:387, c:"Açúcares"},
+  {n:"Mel de abelha", k:309, c:"Açúcares"},
+  {n:"Chocolate ao leite", k:540, c:"Açúcares"},
+  {n:"Goiabada", k:264, c:"Açúcares"},
+
+  // Bebidas
+  {n:"Café sem açúcar", k:2, c:"Bebidas"},
+  {n:"Suco de laranja natural", k:37, c:"Bebidas"},
+  {n:"Refrigerante de cola", k:42, c:"Bebidas"},
+  {n:"Água de coco", k:22, c:"Bebidas"},
+];
+
+/* ---------------- Estado ---------------- */
+let meals = []; // {name, target, items:[{n,k,qty}]}
+
+const goalInput = document.getElementById('goalInput');
+const mealsInput = document.getElementById('mealsInput');
+const genBtn = document.getElementById('genBtn');
+const mealsSection = document.getElementById('meals');
+const downloadBtn = document.getElementById('downloadBtn');
+
+/* datalist com os alimentos */
+const datalist = document.createElement('datalist');
+datalist.id = 'foodList';
+FOOD_DB.forEach(f=>{
+  const opt = document.createElement('option');
+  opt.value = f.n;
+  datalist.appendChild(opt);
+});
+document.body.appendChild(datalist);
+
+function findFood(name){
+  const norm = name.trim().toLowerCase();
+  return FOOD_DB.find(f=>f.n.toLowerCase()===norm);
+}
+
+function generatePlan(){
+  const goal = Math.max(1, parseInt(goalInput.value) || 2000);
+  const n = Math.min(8, Math.max(1, parseInt(mealsInput.value) || 1));
+  const target = Math.round(goal / n);
+  meals = [];
+  for(let i=0;i<n;i++){
+    meals.push({name:`Refeição ${i+1}`, target, items:[]});
+  }
+  document.getElementById('goalTotal').textContent = goal;
+  renderMeals();
+  renderSummary();
+}
+
+function renderMeals(){
+  mealsSection.innerHTML = '';
+  meals.forEach((meal, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'meal-card label-card';
+
+    card.innerHTML = `
+      <div class="meal-head">
+        <input class="meal-name" value="${meal.name}" data-idx="${idx}">
+        <div class="meal-target">meta ${meal.target} kcal</div>
+      </div>
+      <hr class="thin">
+      <div class="add-row">
+        <input type="text" list="foodList" placeholder="Buscar alimento (TBCA)..." class="foodSearch" data-idx="${idx}">
+        <input type="number" min="1" value="100" class="foodQty" data-idx="${idx}">
+        <button class="addFoodBtn" data-idx="${idx}">+ g</button>
+      </div>
+      <div class="food-hint">Digite o nome exatamente como sugerido e a quantidade em gramas.</div>
+      <table class="items"><tbody id="items-${idx}"></tbody></table>
+      <hr class="thick">
+      <div class="subtotal-row">
+        <span>Subtotal</span>
+        <span class="val" id="subtotal-${idx}">0 kcal</span>
+      </div>
+      <div class="meal-status" id="status-${idx}"></div>
+    `;
+    mealsSection.appendChild(card);
+  });
+
+  document.querySelectorAll('.meal-name').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      meals[e.target.dataset.idx].name = e.target.value;
+    });
+  });
+  document.querySelectorAll('.addFoodBtn').forEach(btn=>{
+    btn.addEventListener('click', ()=>addFood(btn.dataset.idx));
+  });
+  document.querySelectorAll('.foodSearch').forEach(inp=>{
+    inp.addEventListener('keydown', e=>{
+      if(e.key==='Enter'){ e.preventDefault(); addFood(inp.dataset.idx); }
+    });
+  });
+
+  meals.forEach((m, idx)=>renderMealItems(idx));
+}
+
+function addFood(idx){
+  idx = parseInt(idx);
+  const searchInp = document.querySelector(`.foodSearch[data-idx="${idx}"]`);
+  const qtyInp = document.querySelector(`.foodQty[data-idx="${idx}"]`);
+  const food = findFood(searchInp.value);
+  const qty = Math.max(1, parseFloat(qtyInp.value) || 100);
+  if(!food){
+    searchInp.style.borderColor = 'var(--brick)';
+    setTimeout(()=>searchInp.style.borderColor = '#999', 900);
+    return;
+  }
+  meals[idx].items.push({n:food.n, k:food.k, qty});
+  searchInp.value = '';
+  searchInp.style.borderColor = '#999';
+  renderMealItems(idx);
+  renderSummary();
+}
+
+function removeItem(idx, itemIdx){
+  meals[idx].items.splice(itemIdx,1);
+  renderMealItems(idx);
+  renderSummary();
+}
+
+function renderMealItems(idx){
+  const meal = meals[idx];
+  const tbody = document.getElementById(`items-${idx}`);
+  tbody.innerHTML = '';
+  if(meal.items.length===0){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="3">Nenhum alimento adicionado ainda.</td></tr>`;
+  } else {
+    meal.items.forEach((it, i)=>{
+      const kcal = Math.round(it.k * it.qty / 100);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${it.n} <span style="color:var(--muted)">— ${it.qty}g</span></td>
+        <td class="kcal">${kcal} kcal</td>
+        <td class="rm"><button data-idx="${idx}" data-item="${i}">✕</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+  tbody.querySelectorAll('button[data-item]').forEach(btn=>{
+    btn.addEventListener('click', ()=>removeItem(btn.dataset.idx, parseInt(btn.dataset.item)));
+  });
+
+  const subtotal = meal.items.reduce((s,it)=>s + it.k*it.qty/100, 0);
+  const subtotalRounded = Math.round(subtotal);
+  document.getElementById(`subtotal-${idx}`).textContent = subtotalRounded + ' kcal';
+
+  const diff = subtotalRounded - meal.target;
+  const statusEl = document.getElementById(`status-${idx}`);
+  if(Math.abs(diff) <= meal.target*0.05){
+    statusEl.textContent = '✓ dentro da meta desta refeição';
+    statusEl.className = 'meal-status ok';
+  } else if(diff < 0){
+    statusEl.textContent = `faltam ${Math.abs(diff)} kcal para a meta`;
+    statusEl.className = 'meal-status warn';
+  } else {
+    statusEl.textContent = `${diff} kcal acima da meta da refeição`;
+    statusEl.className = 'meal-status over';
+  }
+}
+
+function renderSummary(){
+  const goal = parseInt(goalInput.value) || 2000;
+  const totalConsumed = meals.reduce((s,m)=> s + m.items.reduce((s2,it)=>s2 + it.k*it.qty/100,0), 0);
+  const totalRounded = Math.round(totalConsumed);
+  document.getElementById('consumedTotal').textContent = totalRounded;
+  document.getElementById('goalTotal').textContent = goal;
+
+  const pct = Math.min(100, (totalRounded/goal)*100);
+  const bar = document.getElementById('progressBar');
+  bar.style.width = pct + '%';
+
+  const remaining = goal - totalRounded;
+  const remainingTxt = document.getElementById('remainingTxt');
+  const statusTxt = document.getElementById('summaryStatus');
+
+  if(remaining >= 0){
+    remainingTxt.textContent = `${remaining} kcal restantes`;
+    bar.style.background = 'var(--amber)';
+    statusTxt.textContent = pct >= 95 ? 'Você está quase na sua meta diária.' : 'Continue distribuindo suas refeições.';
+    statusTxt.className = 'status ok';
+  } else {
+    remainingTxt.textContent = `${Math.abs(remaining)} kcal acima da meta`;
+    bar.style.background = 'var(--brick)';
+    statusTxt.textContent = 'Meta diária ultrapassada.';
+    statusTxt.className = 'status over';
+  }
+}
+
+function downloadSummary(){
+  const goal = parseInt(goalInput.value) || 2000;
+  let txt = `PLANO CALÓRICO DIÁRIO\nMeta: ${goal} kcal\n(valores aproximados, base TBCA)\n\n`;
+  let total = 0;
+  meals.forEach(m=>{
+    const subtotal = m.items.reduce((s,it)=>s + it.k*it.qty/100,0);
+    total += subtotal;
+    txt += `${m.name} — meta ${m.target} kcal — total ${Math.round(subtotal)} kcal\n`;
+    if(m.items.length===0){
+      txt += '  (sem alimentos)\n';
+    } else {
+      m.items.forEach(it=>{
+        txt += `  - ${it.n}: ${it.qty}g (${Math.round(it.k*it.qty/100)} kcal)\n`;
+      });
+    }
+    txt += '\n';
+  });
+  txt += `TOTAL DO DIA: ${Math.round(total)} / ${goal} kcal\n`;
+
+  const blob = new Blob([txt], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'plano-calorico.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+genBtn.addEventListener('click', generatePlan);
+downloadBtn.addEventListener('click', downloadSummary);
+
+generatePlan();
+</script>
+</body>
+</html>
